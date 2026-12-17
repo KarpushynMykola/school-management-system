@@ -1,0 +1,262 @@
+.container {
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+
+  background-color: rgb(236, 247, 255);
+}
+
+.main {
+  flex: 1;
+
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px 20px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 20px;
+  padding: 15px;
+
+  background-color: white;
+  border: solid 2px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero {
+  padding: 40px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+
+  background: linear-gradient(to right, #2978b9, #29b68b, #2978b9);
+  background-size: 300% 100%;
+  animation: gradientShift 20s ease-in-out infinite alternate;
+  border-radius: 10px;
+  color: white;
+
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+
+  &__title {
+    font-size: 44px;
+    font-weight: 300;
+    line-height: 1.15;
+  }
+
+  &__text {
+    font-size: 19px;
+    line-height: 1.5;
+    opacity: 0.95;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    list-style: none;
+  }
+
+  &__point {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+  }
+
+  &__pointTitle {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  &__pointText {
+    margin-top: 2px;
+
+    font-size: 16px;
+    line-height: 1.4;
+    opacity: 0.9;
+  }
+
+  @media (max-width: 900px) {
+    padding: 28px;
+
+    &__title {
+      font-size: 34px;
+    }
+  }
+}
+
+@keyframes gradientShift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+.login {
+  display: flex;
+  @media (max-width: 900px) {
+    order: -1;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  padding: 15px;
+
+  background-color: white;
+  border: solid 2px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+
+  &__head {
+    text-align: center;
+
+    h2 {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 32px;
+      font-weight: 400;
+      color: black;
+    }
+
+    p {
+      margin-top: 6px;
+
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 18px;
+      color: rgba(0, 0, 0, 0.6);
+    }
+  }
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.role {
+  --accent: #2978b9;
+
+  padding: 24px;
+
+  display: flex;
+  flex-direction: column;
+
+  background-color: white;
+  border-top: solid 4px var(--accent);
+  border-radius: 10px;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  &__icon {
+    width: 56px;
+    height: 56px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: var(--accent);
+    color: white;
+    border-radius: 50%;
+  }
+
+  &__title {
+    margin-top: 16px;
+
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 26px;
+    font-weight: 500;
+    color: black;
+  }
+
+  &__description {
+    margin-top: 4px;
+
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 16px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  &__list {
+    margin: 16px 0 0;
+    padding: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 17px;
+      line-height: 1.35;
+      color: black;
+    }
+  }
+
+  &__check {
+    flex-shrink: 0;
+    margin-top: 3px;
+
+    color: var(--accent);
+  }
+}
+
+.footer {
+  padding: 20px;
+
+  text-align: center;
+
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.5);
+}

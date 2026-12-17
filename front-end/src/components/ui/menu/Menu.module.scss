@@ -1,0 +1,128 @@
+.menu {
+  box-sizing: border-box;
+  width: 400px;
+
+  position: fixed;
+  top: 80px;
+  left: 0;
+  bottom: 0;
+
+  padding: 20px 30px;
+  overflow-y: auto;
+
+  background-color: white;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.block {
+  margin-bottom: 28px;
+
+  &__title {
+    margin-bottom: 8px;
+    padding: 0 14px;
+
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(0, 0, 0, 0.45);
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.item {
+  position: relative;
+
+  height: 48px;
+  padding: 0 14px;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  border-radius: 10px;
+
+  color: rgb(0, 0, 0);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-weight: 500;
+  font-size: 20px;
+  text-decoration: none;
+
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background-color: rgb(240, 248, 255);
+    color: #2978b9;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #2978b9;
+    outline-offset: 2px;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+
+    width: 22px;
+    font-size: 20px;
+    color: #6b8fb0;
+
+    transition: color 0.15s ease;
+  }
+
+  &:hover &__icon {
+    color: #2978b9;
+  }
+
+  &_active {
+    background-color: rgb(221, 242, 255);
+    color: #2978b9;
+    font-weight: 600;
+
+    &::before {
+      content: "";
+
+      position: absolute;
+      left: 0;
+      top: 9px;
+      bottom: 9px;
+
+      width: 4px;
+
+      background-color: #29b68b;
+      border-radius: 4px;
+    }
+
+    &:hover {
+      background-color: rgb(221, 242, 255);
+    }
+  }
+
+  &_active &__icon {
+    color: #2978b9;
+  }
+
+  // Пункт, для якого ще немає сторінки
+  &_disabled {
+    opacity: 0.45;
+    cursor: default;
+
+    &:hover {
+      background-color: transparent;
+      color: rgb(0, 0, 0);
+    }
+
+    &:hover .item__icon {
+      color: #6b8fb0;
+    }
+  }
+}
