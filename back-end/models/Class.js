@@ -21,9 +21,10 @@ const classSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["active", "graduated"],
+      enum: ["active", "archived"],
       default: "active",
     },
+    archivedAt: { type: Date, default: null },
     createdAt: { type: Date, default: Date.now },
   },
   {

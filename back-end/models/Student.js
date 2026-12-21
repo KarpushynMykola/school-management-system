@@ -1,6 +1,25 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+const classHistorySchema = new mongoose.Schema(
+  {
+    classId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Class",
+      required: true,
+    },
+    name: { type: String, required: true },
+    academicYear: { type: String, required: true },
+    leftAt: { type: Date, default: Date.now },
+    reason: {
+      type: String,
+      enum: ["promoted", "graduated", "transferred", "removed", "left"],
+      required: true,
+    },
+  },
+  { _id: false },
+);
+
 const studentSchema = new mongoose.Schema(
   {
     firstname: { type: String, required: true, trim: true },
@@ -30,13 +49,14 @@ const studentSchema = new mongoose.Schema(
       ref: "Class",
       default: null,
     },
+    classHistory: { type: [classHistorySchema], default: [] },
     role: {
       type: String,
       default: "student",
     },
     status: {
       type: String,
-      enum: ["active", "graduated"],
+      enum: ["active", "graduated", "left"],
       default: "active",
     },
     createdAt: { type: Date, default: Date.now },
@@ -45,6 +65,8 @@ const studentSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+
+studentSchema.index({ "classHistory.classId": 1 });
 
 studentSchema.pre("save", async function () {
   if (!this.password || !this.isModified("password")) return;

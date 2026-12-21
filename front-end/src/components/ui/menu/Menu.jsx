@@ -8,8 +8,6 @@ import {
 } from "react-icons/fa";
 import styles from "./Menu.module.scss";
 
-// Секція без title рендериться без підпису (наприклад, "Головна").
-// Пункт без `to` показується неактивним: додайте `to`, коли буде сторінка.
 const MENU_ELEMENTS = {
   admin: [
     {
@@ -35,6 +33,7 @@ const MENU_ELEMENTS = {
           id: "class_archive",
           label: "Архів класів",
           icon: FaArchive,
+          to: "/admin_panel/classes_archive_list",
         },
       ],
     },
@@ -80,6 +79,7 @@ const MENU_ELEMENTS = {
           id: "class_archive",
           label: "Архів класів",
           icon: FaArchive,
+          to: "/teacher_panel/classes_archive_list",
         },
       ],
     },
@@ -108,6 +108,7 @@ const MENU_ELEMENTS = {
           id: "class_archive",
           label: "Архів класів",
           icon: FaArchive,
+          to: "/student_panel/classes_archive_list",
         },
       ],
     },

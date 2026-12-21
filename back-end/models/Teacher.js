@@ -39,8 +39,16 @@ const teacherSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    id: false,
+    toJSON: { virtuals: true },
   },
 );
+
+teacherSchema.virtual("classes", {
+  ref: "Class",
+  localField: "_id",
+  foreignField: "teacher_id",
+});
 
 teacherSchema.pre("save", async function () {
   if (!this.password || !this.isModified("password")) return;

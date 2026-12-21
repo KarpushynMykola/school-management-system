@@ -1,0 +1,79 @@
+$font: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+
+.pagination {
+  margin-top: 16px;
+  padding-top: 12px;
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.info {
+  font-family: $font;
+  font-size: 16px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-family: $font;
+  font-size: 16px;
+  color: black;
+
+  background-color: white;
+  border: solid 2px rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover:not(:disabled):not(&_active) {
+    background-color: rgb(221, 242, 255);
+    border-color: #2978b9;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #2978b9;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &_active {
+    background-color: #2978b9;
+    border-color: #2978b9;
+    color: white;
+    font-weight: 500;
+  }
+}
+
+.dots {
+  min-width: 24px;
+  text-align: center;
+
+  font-family: $font;
+  font-size: 18px;
+  color: rgba(0, 0, 0, 0.45);
+}
