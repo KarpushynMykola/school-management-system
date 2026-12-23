@@ -1,6 +1,10 @@
 import Class from "../models/Class.js";
 import Student from "../models/Student.js";
 import Teacher from "../models/Teacher.js";
+import {
+  forecastEnrollment,
+  detectClassAnomalies,
+} from "../services/analyticsService.js";
 
 const COMPLETED_REASONS = ["promoted", "graduated"];
 
@@ -265,6 +269,9 @@ export const admin_stats = async (req, res) => {
             : 0,
       }));
 
+    const forecast = forecastEnrollment(yearlyDynamics, 5);
+    const anomalies = detectClassAnomalies(distribution);
+
     return res.status(200).json({
       totals: {
         activeClasses,
@@ -290,6 +297,8 @@ export const admin_stats = async (req, res) => {
         total: totalStudents,
       },
       yearlyDynamics,
+      forecast,
+      anomalies,
       attention: {
         classesWithoutTeacher,
         studentsWithoutClass,

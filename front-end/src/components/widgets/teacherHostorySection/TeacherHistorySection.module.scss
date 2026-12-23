@@ -1,0 +1,226 @@
+$font: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+
+.block {
+  width: 100%;
+
+  padding: 20px;
+
+  background-color: white;
+  border: solid 2px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+
+  h2 {
+    color: black;
+    font-family: $font;
+    font-size: 30px;
+    font-weight: 400;
+  }
+}
+
+.subtitle {
+  margin-top: 4px;
+
+  font-family: $font;
+  font-size: 16px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.timeline {
+  margin: 24px 0 0;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  list-style: none;
+
+  &__item {
+    position: relative;
+    padding-left: 30px;
+
+    // крапка
+    &::before {
+      content: "";
+
+      position: absolute;
+      left: 0;
+      top: 9px;
+
+      width: 14px;
+      height: 14px;
+
+      background-color: rgba(0, 0, 0, 0.25);
+      border: solid 3px white;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }
+
+    // лінія до наступного пункту
+    &:not(:last-child)::after {
+      content: "";
+
+      position: absolute;
+      left: 6px;
+      top: 26px;
+      bottom: -22px;
+
+      width: 2px;
+
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    &_current::before {
+      background-color: #29b68b;
+    }
+  }
+
+  &__title {
+    font-family: $font;
+    font-size: 22px;
+    font-weight: 500;
+    color: black;
+  }
+}
+
+// Заголовок класу, який розгортає список учнів
+.head {
+  width: 100%;
+  padding: 4px 0;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  background: none;
+  border: none;
+
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #2978b9;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  &__meta {
+    margin-left: auto;
+
+    font-family: $font;
+    font-size: 16px;
+    color: rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+
+    color: #2978b9;
+    transition: transform 0.2s ease;
+
+    &_open {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.tag {
+  margin-left: 10px;
+  padding: 2px 12px;
+
+  border-radius: 999px;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  &_current {
+    background-color: rgb(236, 249, 244);
+    color: #1c7a5e;
+  }
+
+  &_muted {
+    background-color: rgb(237, 237, 237);
+    color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+// Список учнів класу
+.students {
+  margin: 10px 0 0;
+  padding: 0;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 2px 28px;
+
+  list-style: none;
+}
+
+.student {
+  padding: 8px 0;
+
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+
+  border-bottom: solid 1px rgba(0, 0, 0, 0.06);
+
+  font-family: $font;
+  font-size: 17px;
+  color: black;
+
+  &__number {
+    width: 24px;
+    flex-shrink: 0;
+
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.4);
+  }
+
+  &__outcome {
+    margin-left: auto;
+
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+  }
+}
+
+.emptyInner {
+  margin-top: 8px;
+
+  font-family: $font;
+  font-size: 16px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.status {
+  margin-top: 16px;
+
+  font-family: $font;
+  font-size: 16px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.empty {
+  margin-top: 16px;
+
+  font-family: $font;
+  font-size: 17px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.error {
+  margin-top: 16px;
+  padding: 10px 14px;
+
+  font-family: $font;
+  font-size: 16px;
+  color: #8a1f1f;
+
+  background-color: rgb(255, 229, 229);
+  border-left: 4px solid #d9534f;
+  border-radius: 6px;
+}

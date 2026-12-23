@@ -43,5 +43,11 @@ router.get(
   requireRole("admin", "teacher"),
   ClassControler.archived_class_details,
 );
+router.get(
+  "/my_teaching_history",
+  verifyToken,
+  requireRole("teacher"),
+  ClassControler.my_teaching_history,
+);
 
 export default router;

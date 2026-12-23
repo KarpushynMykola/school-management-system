@@ -8,6 +8,10 @@ import {
   FaExclamationTriangle,
   FaCheckCircle,
   FaUserSlash,
+  FaChartLine,
+  FaArrowUp,
+  FaArrowDown,
+  FaLightbulb,
 } from "react-icons/fa";
 import styles from "./AdminMainPage.module.scss";
 import api from "../../../api/axios";
@@ -15,6 +19,7 @@ import {
   pluralStudents,
   pluralTeachers,
   pluralClasses,
+  pluralYears,
 } from "../../../utils/labels";
 
 // ---COMPONENTS---
@@ -66,6 +71,18 @@ const ATTENTION_CONFIG = [
   },
 ];
 
+const TREND_LABELS = {
+  growing: "Зростання контингенту",
+  declining: "Спад контингенту",
+  stable: "Стабільна динаміка",
+};
+
+const CONFIDENCE_LABELS = {
+  high: "Висока достовірність",
+  medium: "Помірна достовірність",
+  low: "Низька достовірність",
+};
+
 const formatDecimal = (value) =>
   typeof value === "number" ? value.toFixed(1).replace(".", ",") : "—";
 
@@ -107,6 +124,13 @@ export const AdminMainPage = () => {
   const subjects = stats?.subjects ?? [];
   const studentStatuses = stats?.studentStatuses;
   const yearlyDynamics = stats?.yearlyDynamics ?? [];
+  const forecast = stats?.forecast;
+  const anomalies = stats?.anomalies;
+  const maxForecastStudents = Math.max(
+    forecast?.baselineStudents ?? 0,
+    ...(forecast?.points?.map((p) => p.predictedStudents) ?? []),
+    1,
+  );
 
   const maxClassCount = Math.max(...distribution.map((c) => c.count), 1);
   const totalLevelStudents = levels.reduce((sum, l) => sum + l.students, 0);
@@ -174,6 +198,17 @@ export const AdminMainPage = () => {
     ...item,
     count: stats?.attention?.[item.key] ?? 0,
   })).filter((item) => item.count > 0);
+
+  const formatSignedDecimal = (value) => {
+    if (typeof value !== "number") return "—";
+    const prefix = value > 0 ? "+" : "";
+    return `${prefix}${value.toFixed(1).replace(".", ",")}`;
+  };
+
+  const formatSignedInt = (value) => {
+    if (typeof value !== "number") return "—";
+    return value > 0 ? `+${value}` : String(value);
+  };
 
   return (
     <div className={styles.container}>
@@ -312,7 +347,6 @@ export const AdminMainPage = () => {
         </div>
       </div>
 
-      {/* 2. Потребує уваги */}
       <div className={styles.block}>
         <div className={styles.block__head}>
           <h2>Потребує уваги</h2>
@@ -347,7 +381,6 @@ export const AdminMainPage = () => {
         ) : null}
       </div>
 
-      {/* 3. Кадровий склад та покриття предметів */}
       {stats && (
         <div className={styles.block}>
           <div className={styles.block__head}>
@@ -393,7 +426,6 @@ export const AdminMainPage = () => {
         </div>
       )}
 
-      {/* 4. Контингент учнів та динаміка по навчальних роках */}
       {stats && (
         <div className={styles.block}>
           <div className={styles.block__head}>
@@ -528,6 +560,274 @@ export const AdminMainPage = () => {
                   року та переходу класів в архів.
                 </p>
               )}
+            </>
+          )}
+        </div>
+      )}
+      {stats && (
+        <div className={styles.block}>
+          <div className={styles.block__head}>
+            <h2>Прогноз та виявлення аномалій</h2>
+            <span className={styles.legendHint}>
+              <FaChartLine size={14} /> Лінійна регресія
+            </span>
+          </div>
+
+          <h3 className={styles.subtitle}>
+            Прогноз кількості учнів на {forecast?.horizon ?? 5} років
+          </h3>
+
+          {!forecast?.available ? (
+            <div className={styles.status}>
+              {forecast?.reason || "Недостатньо даних для прогнозування"}
+            </div>
+          ) : (
+            <>
+              <div className={styles.forecastSummary}>
+                <div className={styles.forecastCard}>
+                  <div className={styles.forecastCard__label}>
+                    Очікувано у {forecast.finalYear}
+                  </div>
+                  <div className={styles.forecastCard__value}>
+                    {forecast.finalPredictedStudents}{" "}
+                    {pluralStudents(forecast.finalPredictedStudents)}
+                  </div>
+                  <div className={styles.forecastCard__sub}>
+                    {formatSignedInt(forecast.totalChange)} (
+                    {formatSignedDecimal(forecast.totalChangePercent)}%) від{" "}
+                    {forecast.baselineYear}
+                  </div>
+                </div>
+
+                <div className={styles.forecastCard}>
+                  <div className={styles.forecastCard__label}>
+                    Середній темп змін
+                  </div>
+                  <div className={styles.forecastCard__value}>
+                    {formatSignedDecimal(forecast.slopePerYear)} уч./рік
+                  </div>
+                  <div className={styles.forecastCard__sub}>
+                    {TREND_LABELS[forecast.trend] ?? forecast.trend}
+                  </div>
+                </div>
+
+                <div className={styles.forecastCard}>
+                  <div className={styles.forecastCard__label}>
+                    Достовірність моделі
+                  </div>
+                  <div className={styles.forecastCard__value}>
+                    {forecast.rSquaredPercent}%
+                  </div>
+                  <div className={styles.forecastCard__sub}>
+                    {CONFIDENCE_LABELS[forecast.confidence]} · база:{" "}
+                    {forecast.basedOnYears} {pluralYears(forecast.basedOnYears)}
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.dynamics}>
+                {forecast.points.map((point) => (
+                  <div
+                    className={styles.dynamics__row}
+                    key={point.academicYear}
+                  >
+                    <div className={styles.dynamics__year}>
+                      <span>{point.academicYear}</span>
+                      <span
+                        className={`${styles.dynamics__badge} ${styles.dynamics__badge_forecast}`}
+                      >
+                        Прогноз
+                      </span>
+                    </div>
+
+                    <div
+                      className={`${styles.dynamics__track} ${styles.dynamics__track_forecast}`}
+                    >
+                      <div
+                        className={`${styles.dynamics__fill} ${styles.dynamics__fill_forecast}`}
+                        style={{
+                          width: `${(point.predictedStudents / maxForecastStudents) * 100}%`,
+                        }}
+                      />
+                    </div>
+
+                    <div className={styles.dynamics__meta}>
+                      <strong>
+                        {point.predictedStudents}{" "}
+                        {pluralStudents(point.predictedStudents)}
+                      </strong>
+                      {point.deltaFromPrev !== 0 && (
+                        <span
+                          className={`${styles.dynamics__delta} ${
+                            point.deltaFromPrev > 0
+                              ? styles.dynamics__delta_up
+                              : styles.dynamics__delta_down
+                          }`}
+                        >
+                          {formatSignedInt(point.deltaFromPrev)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {forecast.points.some((p) => p.reachedZeroFloor) && (
+                <p className={styles.hint}>
+                  За збереження поточного темпу спаду модель досягає нульової
+                  позначки — значення обмежено знизу нулем.
+                </p>
+              )}
+            </>
+          )}
+
+          <div className={styles.sectionHead}>
+            <h3 className={styles.subtitle}>
+              Виявлення аномалій наповненості класів
+            </h3>
+            {anomalies?.stats && (
+              <span className={styles.legendHint}>
+                Середнє: {formatDecimal(anomalies.stats.mean)} уч. · σ ={" "}
+                {formatDecimal(anomalies.stats.stdDev)} · норма:{" "}
+                {anomalies.stats.thresholds.underfillNorm}–
+                {anomalies.stats.thresholds.overloadNorm} уч.
+              </span>
+            )}
+          </div>
+
+          {!anomalies?.available ? (
+            <div className={styles.status}>
+              {anomalies?.reason || "Недостатньо даних для виявлення аномалій"}
+            </div>
+          ) : anomalies.totalCount === 0 ? (
+            <div className={styles.empty}>
+              <FaCheckCircle size={22} />
+              <span>Наповненість усіх активних класів у межах норми</span>
+            </div>
+          ) : (
+            <>
+              <div className={styles.anomaliesGrid}>
+                <div className={styles.anomalyColumn}>
+                  <div className={styles.anomalyColumn__head}>
+                    <span
+                      className={`${styles.anomalyColumn__icon} ${styles.anomalyColumn__icon_over}`}
+                    >
+                      <FaArrowUp size={13} />
+                    </span>
+                    <h4>Перевантажені класи ({anomalies.overloaded.length})</h4>
+                  </div>
+
+                  {anomalies.overloaded.length === 0 ? (
+                    <div className={styles.anomalyEmpty}>
+                      Перевантажених класів не виявлено
+                    </div>
+                  ) : (
+                    <div className={styles.anomalyList}>
+                      {anomalies.overloaded.map((item) => (
+                        <div
+                          key={item.classId}
+                          className={`${styles.anomalyCard} ${styles.anomalyCard_over}`}
+                        >
+                          <div className={styles.anomalyCard__top}>
+                            <span className={styles.anomalyCard__name}>
+                              {item.name}
+                            </span>
+                            <span
+                              className={`${styles.severity} ${
+                                item.severity === "high"
+                                  ? styles.severity_high
+                                  : styles.severity_medium
+                              }`}
+                            >
+                              {item.severity === "high"
+                                ? "Критично"
+                                : "Помірно"}
+                            </span>
+                            <span className={styles.anomalyCard__count}>
+                              {item.count} {pluralStudents(item.count)}
+                            </span>
+                          </div>
+
+                          <div className={styles.anomalyCard__metrics}>
+                            {formatSignedDecimal(item.deviationFromMean)} від
+                            середнього
+                          </div>
+
+                          <div className={styles.anomalyCard__rec}>
+                            <FaLightbulb size={13} />
+                            <span>{item.recommendation}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className={styles.anomalyColumn}>
+                  <div className={styles.anomalyColumn__head}>
+                    <span
+                      className={`${styles.anomalyColumn__icon} ${styles.anomalyColumn__icon_under}`}
+                    >
+                      <FaArrowDown size={13} />
+                    </span>
+                    <h4>
+                      Малокомплектні класи ({anomalies.underfilled.length})
+                    </h4>
+                  </div>
+
+                  {anomalies.underfilled.length === 0 ? (
+                    <div className={styles.anomalyEmpty}>
+                      Малокомплектних класів не виявлено
+                    </div>
+                  ) : (
+                    <div className={styles.anomalyList}>
+                      {anomalies.underfilled.map((item) => (
+                        <div
+                          key={item.classId}
+                          className={`${styles.anomalyCard} ${styles.anomalyCard_under}`}
+                        >
+                          <div className={styles.anomalyCard__top}>
+                            <span className={styles.anomalyCard__name}>
+                              {item.name}
+                            </span>
+                            <span
+                              className={`${styles.severity} ${
+                                item.severity === "high"
+                                  ? styles.severity_high
+                                  : styles.severity_medium
+                              }`}
+                            >
+                              {item.severity === "high"
+                                ? "Критично"
+                                : "Помірно"}
+                            </span>
+                            <span className={styles.anomalyCard__count}>
+                              {item.count} {pluralStudents(item.count)}
+                            </span>
+                          </div>
+
+                          <div className={styles.anomalyCard__metrics}>
+                            {formatSignedDecimal(item.deviationFromMean)} від
+                            середнього
+                          </div>
+
+                          <div className={styles.anomalyCard__rec}>
+                            <FaLightbulb size={13} />
+                            <span>{item.recommendation}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className={styles.anomaliesFooter}>
+                <Button_2
+                  text="Керувати класами"
+                  onClick={() => navigate("/admin_panel/classes_list")}
+                />
+              </div>
             </>
           )}
         </div>

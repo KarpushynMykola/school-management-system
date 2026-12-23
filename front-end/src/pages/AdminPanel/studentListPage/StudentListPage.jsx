@@ -3,6 +3,7 @@ import { FaChevronDown } from "react-icons/fa";
 import styles from "./StudentListPage.module.scss";
 import detailStyles from "../shared/EntityDetails.module.scss";
 import api from "../../../api/axios";
+import { useToast } from "../../../context/ToastContext";
 import {
   STUDENT_STATUS_LABELS,
   HISTORY_REASON_LABELS,
@@ -38,6 +39,7 @@ const SORT_OPTIONS = [
 
 export const StudentListPage = () => {
   const token = localStorage.getItem("token");
+  const toast = useToast();
 
   // Дані
   const [students, setStudents] = useState([]);
@@ -161,7 +163,6 @@ export const StudentListPage = () => {
     fetchClasses();
   }, []);
 
-  // Debounce 350 мс для пошуку
   useEffect(() => {
     const trimmed = searchInput.trim();
     if (trimmed === debouncedSearch) return;
@@ -195,7 +196,7 @@ export const StudentListPage = () => {
           headers: { Authorization: `Bearer ${token}` },
         },
       );
-      alert(res.data?.message || "Учня зареєстровано");
+      toast.success(res.data?.message || "Учня зареєстровано");
 
       setFirstName("");
       setSurName("");
@@ -214,7 +215,7 @@ export const StudentListPage = () => {
     } catch (err) {
       const message =
         err.response?.data?.message || "Помилка з’єднання із сервером";
-      alert(message);
+      toast.error(message);
     }
   };
 
@@ -227,7 +228,7 @@ export const StudentListPage = () => {
           headers: { Authorization: `Bearer ${token}` },
         },
       );
-      alert(res.data.message);
+      toast.success(res.data.message);
 
       await fetchStudents(
         page,
@@ -240,7 +241,7 @@ export const StudentListPage = () => {
     } catch (err) {
       const message =
         err.response?.data?.message || "Помилка з’єднання із сервером";
-      alert(message);
+      toast.error(message);
     }
   };
 
@@ -267,7 +268,7 @@ export const StudentListPage = () => {
           headers: { Authorization: `Bearer ${token}` },
         },
       );
-      alert(res.data.message);
+      toast.success(res.data.message);
 
       await fetchStudents(
         page,
@@ -280,7 +281,7 @@ export const StudentListPage = () => {
     } catch (err) {
       const message =
         err.response?.data?.message || "Помилка з’єднання із сервером";
-      alert(message);
+      toast.error(message);
     }
   };
 

@@ -91,3 +91,11 @@ export const pluralClasses = (n) => {
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "класи";
   return "класів";
 };
+
+export const HISTORY_REASON_SHORT_LABELS = {
+  promoted: "Переведено",
+  graduated: "Випущено",
+  transferred: "В інший клас",
+  removed: "Відкріплено",
+  left: "Вибув",
+};

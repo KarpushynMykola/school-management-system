@@ -769,6 +769,153 @@ export const archived_class_details = async (req, res) => {
   }
 };
 
+const toTimestamp = (value) => {
+  const time = new Date(value).getTime();
+  return Number.isNaN(time) ? 0 : time;
+};
+
+export const my_teaching_history = async (req, res) => {
+  try {
+    const { _id, role } = req.account;
+
+    if (role !== "teacher") {
+      return res.status(403).json({
+        message: "Історія класного керівництва доступна лише вчителям",
+      });
+    }
+
+    const teacherClasses = await Class.find({ teacher_id: _id })
+      .select("name academicYear status archivedAt")
+      .lean();
+
+    if (teacherClasses.length === 0) {
+      return res.status(200).json({ classes: [] });
+    }
+
+    const activeClassIds = [];
+    const archivedClassIds = [];
+
+    for (const c of teacherClasses) {
+      if (c.status === "active") {
+        activeClassIds.push(c._id);
+      } else {
+        archivedClassIds.push(c._id);
+      }
+    }
+
+    const [activeStudents, archivedStudents] = await Promise.all([
+      activeClassIds.length
+        ? Student.find({
+            classId: { $in: activeClassIds },
+            status: "active",
+          })
+            .select("classId firstname surname patronymic")
+            .lean()
+        : [],
+      archivedClassIds.length
+        ? Student.find({
+            "classHistory.classId": { $in: archivedClassIds },
+          })
+            .select("firstname surname patronymic classHistory")
+            .lean()
+        : [],
+    ]);
+
+    const studentsByClass = new Map();
+    for (const s of activeStudents) {
+      const key = String(s.classId);
+      if (!studentsByClass.has(key)) {
+        studentsByClass.set(key, []);
+      }
+      studentsByClass.get(key).push({
+        _id: s._id,
+        firstname: s.firstname,
+        surname: s.surname,
+        patronymic: s.patronymic,
+        outcome: null,
+      });
+    }
+
+    const archivedIdSet = new Set(archivedClassIds.map(String));
+    const archivedByClass = new Map();
+
+    for (const s of archivedStudents) {
+      const history = Array.isArray(s.classHistory) ? s.classHistory : [];
+
+      for (const entry of history) {
+        const classKey = entry?.classId ? String(entry.classId) : "";
+        if (!classKey || !archivedIdSet.has(classKey)) continue;
+
+        if (!archivedByClass.has(classKey)) {
+          archivedByClass.set(classKey, new Map());
+        }
+
+        const classStudentsMap = archivedByClass.get(classKey);
+        const studentKey = String(s._id);
+        const entryTime = toTimestamp(entry.leftAt);
+        const existing = classStudentsMap.get(studentKey);
+
+        if (!existing || entryTime >= existing.time) {
+          classStudentsMap.set(studentKey, {
+            time: entryTime,
+            student: {
+              _id: s._id,
+              firstname: s.firstname,
+              surname: s.surname,
+              patronymic: s.patronymic,
+              outcome: entry.reason ?? null,
+            },
+          });
+        }
+      }
+    }
+
+    for (const [classKey, classStudentsMap] of archivedByClass.entries()) {
+      studentsByClass.set(
+        classKey,
+        [...classStudentsMap.values()].map((item) => item.student),
+      );
+    }
+    teacherClasses.sort((a, b) => {
+      const aActive = a.status === "active" ? 0 : 1;
+      const bActive = b.status === "active" ? 0 : 1;
+      if (aActive !== bActive) return aActive - bActive;
+
+      const yearCompare = String(b.academicYear ?? "").localeCompare(
+        String(a.academicYear ?? ""),
+      );
+      if (yearCompare !== 0) return yearCompare;
+
+      return String(a.name ?? "").localeCompare(String(b.name ?? ""), "uk", {
+        numeric: true,
+      });
+    });
+
+    const classes = teacherClasses.map((c) => {
+      const students = [...(studentsByClass.get(String(c._id)) ?? [])].sort(
+        byName,
+      );
+
+      return {
+        _id: c._id,
+        name: c.name,
+        academicYear: c.academicYear,
+        status: c.status,
+        archivedAt: c.archivedAt ?? null,
+        students,
+      };
+    });
+
+    return res.status(200).json({ classes });
+  } catch (error) {
+    console.error("my_teaching_history error:", error);
+    return res.status(500).json({
+      message: "Помилка при отриманні історії класного керівництва",
+      error: error.message,
+    });
+  }
+};
+
 export default {
   create_class,
   classes_data,
@@ -777,4 +924,5 @@ export default {
   my_class,
   archived_classes,
   archived_class_details,
+  my_teaching_history,
 };

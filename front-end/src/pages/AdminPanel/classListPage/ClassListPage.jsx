@@ -3,6 +3,7 @@ import { FaChevronDown } from "react-icons/fa";
 import styles from "./ClassListPage.module.scss";
 import detailStyles from "../shared/EntityDetails.module.scss";
 import api from "../../../api/axios";
+import { useToast } from "../../../context/ToastContext";
 import {
   CLASS_STATUS_LABELS,
   formatDate,
@@ -90,6 +91,7 @@ const getBusyTeachers = (allClasses, currentClass) => {
 
 export const ClassListPage = () => {
   const token = localStorage.getItem("token");
+  const toast = useToast();
 
   // Дані
   const [classes, setClasses] = useState([]);
@@ -297,7 +299,7 @@ export const ClassListPage = () => {
         { name, academicYear },
         { headers: { Authorization: `Bearer ${token}` } },
       );
-      alert(res.data.message);
+      toast.success(res.data.message);
       setName("");
       setAcademicYear("");
 
@@ -315,7 +317,7 @@ export const ClassListPage = () => {
     } catch (err) {
       const message =
         err.response?.data?.message || "Помилка з’єднання із сервером";
-      alert(message);
+      toast.error(message);
     }
   };
 
@@ -326,7 +328,7 @@ export const ClassListPage = () => {
         { teacherId, classId },
         { headers: { Authorization: `Bearer ${token}` } },
       );
-      alert(res.data.message);
+      toast.success(res.data.message);
 
       await Promise.all([
         fetchClasses(
@@ -343,7 +345,7 @@ export const ClassListPage = () => {
     } catch (err) {
       const message =
         err.response?.data?.message || "Помилка з’єднання із сервером";
-      alert(message);
+      toast.error(message);
     }
   };
 

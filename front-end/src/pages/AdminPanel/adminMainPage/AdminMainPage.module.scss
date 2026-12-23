@@ -613,3 +613,222 @@ $font: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   border-left: 4px solid #d9534f;
   border-radius: 6px;
 }
+
+// Прогноз на 5 років
+.forecastSummary {
+  margin-top: 14px;
+  margin-bottom: 18px;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.forecastCard {
+  padding: 14px 16px;
+
+  background-color: rgb(247, 244, 255);
+  border-left: 4px solid #7c5cbf;
+  border-radius: 10px;
+
+  font-family: $font;
+
+  &__label {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  &__value {
+    margin-top: 4px;
+
+    font-size: 24px;
+    font-weight: 600;
+    color: black;
+  }
+
+  &__sub {
+    margin-top: 4px;
+
+    font-size: 13px;
+    color: rgba(0, 0, 0, 0.55);
+  }
+}
+
+.dynamics__badge_forecast {
+  background-color: rgb(241, 235, 255);
+  color: #5e3ea1;
+}
+
+.dynamics__track_forecast {
+  background-color: rgb(244, 240, 255);
+  border: 1px dashed rgba(124, 92, 191, 0.35);
+}
+
+.dynamics__fill_forecast {
+  background: linear-gradient(to right, #7c5cbf, #2978b9);
+  opacity: 0.85;
+}
+
+// Виявлення аномалій наповненості
+.anomaliesGrid {
+  margin-top: 14px;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.anomalyColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    h4 {
+      margin: 0;
+      font-family: $font;
+      font-size: 18px;
+      font-weight: 500;
+      color: black;
+    }
+  }
+
+  &__icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 50%;
+
+    &_over {
+      background-color: rgb(255, 229, 229);
+      color: #d9534f;
+    }
+
+    &_under {
+      background-color: rgb(255, 244, 224);
+      color: #c97a16;
+    }
+  }
+}
+
+.anomalyList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.anomalyEmpty {
+  padding: 14px 16px;
+
+  background-color: rgb(248, 251, 255);
+  border: 1px dashed rgba(0, 0, 0, 0.14);
+  border-radius: 10px;
+
+  font-family: $font;
+  font-size: 15px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.anomalyCard {
+  padding: 14px 16px;
+
+  border-radius: 10px;
+  font-family: $font;
+
+  &_over {
+    background-color: rgb(255, 246, 246);
+    border-left: 4px solid #d9534f;
+  }
+
+  &_under {
+    background-color: rgb(255, 250, 239);
+    border-left: 4px solid #e08e2b;
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__name {
+    font-size: 18px;
+    font-weight: 600;
+    color: black;
+  }
+
+  &__count {
+    margin-left: auto;
+
+    font-size: 16px;
+    font-weight: 600;
+    color: black;
+  }
+
+  &__metrics {
+    margin-top: 6px;
+
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.65);
+  }
+
+  &__rec {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.8);
+
+    svg {
+      margin-top: 2px;
+      flex-shrink: 0;
+      color: #c97a16;
+    }
+  }
+}
+
+.severity {
+  padding: 2px 8px;
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  &_high {
+    background-color: rgb(255, 224, 224);
+    color: #a61e1a;
+  }
+
+  &_medium {
+    background-color: rgb(255, 238, 206);
+    color: #9a5b08;
+  }
+}
+
+.anomaliesFooter {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
