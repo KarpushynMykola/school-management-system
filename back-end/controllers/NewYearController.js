@@ -1,30 +1,17 @@
 import Class from "../models/Class.js";
 import Student from "../models/Student.js";
-
-const YEAR_REGEX = /^(\d{4})\/(\d{4})$/;
-const NAME_REGEX = /^(\d{1,2})(.*)$/;
-const LAST_GRADE = 11;
+import {
+  parseYear,
+  getSourceYear,
+  byClassName,
+  classifyClassForTransition,
+} from "../services/newYearService.js";
 
 const httpError = (status, message) => {
   const error = new Error(message);
   error.status = status;
   return error;
 };
-
-const parseYear = (year) => {
-  const match = YEAR_REGEX.exec(year ?? "");
-  if (!match) return null;
-
-  const start = Number(match[1]);
-  const end = Number(match[2]);
-
-  if (end !== start + 1) return null;
-
-  return { start, end };
-};
-
-const byClassName = (a, b) =>
-  a.name.localeCompare(b.name, "uk", { numeric: true });
 
 const buildPlan = async (targetYear) => {
   const parsed = parseYear(targetYear);
@@ -36,7 +23,7 @@ const buildPlan = async (targetYear) => {
     );
   }
 
-  const sourceYear = `${parsed.start - 1}/${parsed.end - 1}`;
+  const sourceYear = getSourceYear(parsed);
 
   const [sourceClasses, staleClasses] = await Promise.all([
     Class.find({ status: "active", academicYear: sourceYear }),
@@ -74,36 +61,9 @@ const buildPlan = async (targetYear) => {
   ]);
   const countMap = new Map(counts.map((c) => [String(c._id), c.count]));
 
-  const items = sourceClasses.map((cls) => {
-    const match = NAME_REGEX.exec(cls.name);
-    const grade = match ? Number(match[1]) : null;
-
-    const base = {
-      classId: cls._id,
-      name: cls.name,
-      studentsCount: countMap.get(String(cls._id)) ?? 0,
-    };
-
-    if (grade === null || grade < 1 || grade > LAST_GRADE) {
-      return {
-        ...base,
-        action: "manual",
-        targetName: null,
-        reason:
-          "Назву класу не вдалося розпізнати (очікується число від 1 до 11 і літера)",
-      };
-    }
-
-    if (grade === LAST_GRADE) {
-      return { ...base, action: "graduate", targetName: null };
-    }
-
-    return {
-      ...base,
-      action: "promote",
-      targetName: `${grade + 1}${match[2]}`,
-    };
-  });
+  const items = sourceClasses.map((cls) =>
+    classifyClassForTransition(cls, countMap.get(String(cls._id)) ?? 0),
+  );
 
   items.sort(byClassName);
 
@@ -134,7 +94,6 @@ const buildPlan = async (targetYear) => {
   return { sourceYear, targetYear, items, totals, blockers };
 };
 
-// Знаходить клас або створює; безпечно при повторному запуску й гонці запитів
 const findOrCreateClass = async (name, academicYear) => {
   const existing = await Class.findOne({ name, academicYear });
   if (existing) return { target: existing, created: false };
@@ -185,8 +144,6 @@ export const new_year_apply = async (req, res) => {
       skippedClasses: plan.totals.manual,
     };
 
-    // Кожен клас обробляється трьома кроками, і кожен крок безпечно повторюється:
-    // якщо процес обірветься, повторний запуск доробить решту без дублікатів
     for (const item of plan.items) {
       if (item.action === "manual") continue;
 
@@ -216,7 +173,6 @@ export const new_year_apply = async (req, res) => {
         result.studentsMoved += moved.modifiedCount;
         result.promotedClasses += 1;
       } else {
-        // Випуск: classId лишається на закритому класі, щоб було видно, де навчався
         const graduated = await Student.updateMany(
           { classId: item.classId, status: "active" },
           {

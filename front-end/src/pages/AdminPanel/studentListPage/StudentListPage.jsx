@@ -11,6 +11,7 @@ import {
   calculateAge,
   pluralYears,
 } from "../../../utils/labels.js";
+import { useConfirm } from "../../../context/ConfirmContext.jsx";
 
 // ---BUTTONS---
 import { Button_2 } from "../../../components/ui/buttons/button_2/Button_2";
@@ -40,6 +41,7 @@ const SORT_OPTIONS = [
 export const StudentListPage = () => {
   const token = localStorage.getItem("token");
   const toast = useToast();
+  const confirm = useConfirm();
 
   // Дані
   const [students, setStudents] = useState([]);
@@ -251,13 +253,15 @@ export const StudentListPage = () => {
       return;
     }
 
-    if (
-      selectedStatus === "left" &&
-      !window.confirm(
-        "Учня буде позначено як такого, що вибув, і знято з класу. Продовжити?",
-      )
-    ) {
-      return;
+    if (selectedStatus === "left") {
+      const confirmed = await confirm({
+        title: "Позначити учня як вибулого?",
+        message: "Учня буде позначено як такого, що вибув, і знято з класу.",
+        confirmText: "Підтвердити",
+        cancelText: "Скасувати",
+        variant: "danger",
+      });
+      if (!confirmed) return;
     }
 
     try {

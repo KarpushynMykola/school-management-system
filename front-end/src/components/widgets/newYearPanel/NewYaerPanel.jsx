@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FaArrowRight, FaExclamationTriangle } from "react-icons/fa";
 import styles from "./NewYearPanel.module.scss";
 import api from "../../../api/axios.js";
+import { useConfirm } from "../../../context/ConfirmContext.jsx";
 
 // ---COMPONENTS---
 import { Button_2 } from "../../ui/buttons/button_2/Button_2.jsx";
@@ -29,6 +30,7 @@ const getSuggestedYear = (classes) => {
 };
 
 export const NewYearPanel = ({ classes = [], onDone }) => {
+  const confirm = useConfirm();
   const token = localStorage.getItem("token");
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -91,11 +93,15 @@ export const NewYearPanel = ({ classes = [], onDone }) => {
   const applyPlan = async () => {
     if (applying || !plan) return;
 
-    const confirmed = window.confirm(
-      `Виконати перехід на ${plan.targetYear}?\n\n` +
-        `Класи ${plan.sourceYear} буде закрито, учнів переведено або випущено. ` +
+    const confirmed = await confirm({
+      title: `Перехід на ${plan.targetYear} навчальний рік`,
+      message:
+        `Класи ${plan.sourceYear} буде закрито, учнів переведено або випущено.\n` +
         `Цю дію не можна скасувати.`,
-    );
+      confirmText: "Виконати перехід",
+      cancelText: "Скасувати",
+      variant: "danger",
+    });
     if (!confirmed) return;
 
     setApplying(true);

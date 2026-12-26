@@ -11,6 +11,7 @@ import {
   formatDate,
   pluralTeachers,
 } from "../../../utils/labels.js";
+import { useConfirm } from "../../../context/ConfirmContext.jsx";
 
 // ---BUTTONS---
 import { Button_2 } from "../../../components/ui/buttons/button_2/Button_2";
@@ -43,6 +44,7 @@ const SORT_OPTIONS = [
 export const TeacherListPage = () => {
   const token = localStorage.getItem("token");
   const toast = useToast();
+  const confirm = useConfirm();
 
   // Дані
   const [teachers, setTeachers] = useState([]);
@@ -223,13 +225,16 @@ export const TeacherListPage = () => {
       return;
     }
 
-    if (
-      selectedStatus === "inactive" &&
-      !window.confirm(
-        "Вчителя буде деактивовано: він не зможе входити в систему, а керівництво активним класом з нього знімуть. Продовжити?",
-      )
-    ) {
-      return;
+    if (selectedStatus === "inactive") {
+      const confirmed = await confirm({
+        title: "Деактивувати вчителя?",
+        message:
+          "Вчителя буде деактивовано: він не зможе входити в систему, а керівництво активним класом з нього знімуть.",
+        confirmText: "Деактивувати",
+        cancelText: "Скасувати",
+        variant: "danger",
+      });
+      if (!confirmed) return;
     }
 
     try {
